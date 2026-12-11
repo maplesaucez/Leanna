@@ -1,0 +1,308 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>For Leanna, From Jordan</title>
+<meta name="claude:search" content="A romantic interactive love letter on a dark periwinkle night sky with floating hearts and soft background music. Tap cards, pull love notes from a jar, hunt for four hidden secrets, then answer a sweet question at the end. Looks like a digital valentine or proposal card.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Quicksand:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--peri:#ccccff;--peri2:#8f8fe8;--black:#07060d;--card:#141224}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:radial-gradient(ellipse at top,#1d1a3a,var(--black) 65%) fixed,var(--black);color:#eeeeff;font-family:Quicksand,system-ui,sans-serif;text-align:center;overflow-x:hidden;line-height:1.7}
+body.locked{overflow:hidden}
+canvas{position:fixed;inset:0;pointer-events:none;z-index:1}
+h1,h2,.script{font-family:'Dancing Script',cursive;color:var(--peri);text-shadow:0 0 18px rgba(143,143,232,.7)}
+h1{font-size:clamp(3.5rem,16vw,7rem);line-height:1.1;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:pointer}
+h2{font-size:clamp(2rem,8vw,3rem);margin-bottom:20px}
+section{position:relative;z-index:2;max-width:780px;margin:0 auto;padding-block:70px;padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px))}
+.hero{min-height:100vh;display:flex;flex-direction:column;justify-content:center;align-items:center}
+button,.btn{font:600 1rem Quicksand,system-ui,sans-serif;background:var(--peri);color:var(--black);border:2px solid var(--peri);border-radius:50px;padding:13px 28px;cursor:pointer;transition:transform .2s,box-shadow .2s;text-decoration:none;display:inline-block}
+button:hover,.btn:hover{transform:scale(1.06);box-shadow:0 0 25px var(--peri2)}
+button:focus-visible,.card:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.ghost{background:var(--black);color:var(--peri)}
+
+#intro{position:fixed;inset:0;background:var(--black);z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;transition:opacity .8s,visibility .8s}
+#intro.gone{opacity:0;visibility:hidden}
+.envelope{width:220px;height:150px;background:var(--peri);border:0;border-radius:10px;position:relative;overflow:hidden;animation:float 3s ease-in-out infinite;padding:0}
+.envelope::before{content:"";position:absolute;left:0;top:0;border-left:110px solid transparent;border-right:110px solid transparent;border-top:85px solid var(--peri2)}
+.envelope span{position:absolute;left:50%;top:62px;transform:translateX(-50%);font-size:2.4rem;color:var(--black)}
+@keyframes float{50%{margin-top:-14px}}
+
+#moon{position:absolute;top:22px;right:max(22px,env(safe-area-inset-right,0px));width:58px;height:58px;border-radius:50%;border:0;padding:0;background:transparent;box-shadow:inset -15px 8px 0 0 var(--peri)}
+#star{position:absolute;left:8px;bottom:10px;background:none;border:0;color:var(--peri2);opacity:.35;padding:12px;font-size:.8rem}
+
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px}
+.card{height:170px;perspective:800px;cursor:pointer;background:none;border:0;padding:0;border-radius:18px;color:inherit}
+.card:hover{box-shadow:none}
+.inner{position:relative;display:block;width:100%;height:100%;transition:transform .7s;transform-style:preserve-3d}
+.card.flip .inner{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:16px;border-radius:18px;border:1px solid var(--peri2);backface-visibility:hidden;-webkit-backface-visibility:hidden;background:var(--card)}
+.back{transform:rotateY(180deg);background:var(--peri);color:var(--black)}
+
+.box{background:rgba(20,18,36,.92);border:1px solid var(--peri2);border-radius:24px;padding:32px 24px}
+#note{min-height:100px;display:flex;align-items:center;justify-content:center;font-size:1.5rem;margin-bottom:18px}
+.letter{text-align:left}
+.letter p{margin-bottom:14px}
+#sign{font-size:2rem;text-align:right;cursor:pointer;user-select:none;-webkit-user-select:none}
+.choices{display:flex;gap:18px;justify-content:center;flex-wrap:wrap;margin-top:26px;min-height:70px;align-items:center}
+#yes{font-size:1.25rem}
+#no{transition:transform .25s}
+#reply{margin-top:16px;min-height:1.7em}
+
+.overlay{position:fixed;inset:0;background:rgba(7,6,13,.94);z-index:30;display:none;align-items:center;justify-content:center;padding:20px;overflow:auto}
+.overlay.show{display:flex}
+.overlay .box{max-width:500px;margin:auto}
+.overlay p{margin-bottom:18px}
+#count{position:fixed;left:50%;bottom:calc(12px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:5;background:var(--card);border:1px solid var(--peri2);border-radius:30px;padding:3px 14px;font-size:.8rem;white-space:nowrap}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+#mute{position:fixed;right:max(12px,env(safe-area-inset-right,0px));bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:25;padding:6px 14px;font-size:.8rem;display:none}
+#mute.on{display:inline-block}
+</style>
+
+<canvas id="sky" aria-hidden="true"></canvas>
+
+<div id="intro">
+  <h2>A letter for Leanna</h2>
+  <button class="envelope" id="open" aria-label="Open the letter"><span>&#9829;</span></button>
+  <p>Tap to open</p>
+</div>
+
+<main>
+<section class="hero">
+  <button id="moon" aria-label="The moon"></button>
+  <p>Hey beautiful,</p>
+  <h1 id="name">Leanna</h1>
+  <p>I made a little corner of the internet just for you.<br>Take your time. There are 4 secrets hiding here.</p>
+  <p style="margin-top:34px"><a class="btn" href="#reasons">Start here &#8595;</a></p>
+  <button id="star" aria-label="A tiny star">&#10022;</button>
+</section>
+
+<section id="reasons">
+  <h2>Little Things I Adore</h2>
+  <p style="margin-bottom:22px">Tap each card</p>
+  <div class="cards" id="cards"></div>
+</section>
+
+<section>
+  <div class="box">
+    <h2>The Love Note Jar</h2>
+    <div id="note" class="script" aria-live="polite">Pull out a note...</div>
+    <button id="draw">Pick a note &#9825;</button>
+  </div>
+</section>
+
+<section>
+  <div class="box letter">
+    <h2>Dear Leanna,</h2>
+    <p>I've been trying to find the right way to tell you how I feel, and a text just didn't seem like enough.</p>
+    <p>Somewhere along the way you became the person I want to tell everything to. The good news, the bad days, the random thoughts that make no sense. It all feels better when it reaches you.</p>
+    <p>I can't promise to be perfect. I can promise to be honest, to listen, to show up, and to keep choosing you.</p>
+    <p>So there's something I want to ask you.</p>
+    <div id="sign" class="script">Love, Jordan</div>
+  </div>
+</section>
+
+<section id="ask">
+  <div class="box">
+    <h2>Leanna, will you be my girlfriend?</h2>
+    <div class="choices">
+      <button id="yes">Yes! &#9829;</button>
+      <button id="no" class="ghost">No</button>
+    </div>
+    <p id="reply" aria-live="polite"></p>
+  </div>
+</section>
+<div style="height:50px"></div>
+</main>
+
+<button id="mute" class="ghost" aria-label="Turn music off" aria-pressed="false">&#9835; Music on</button>
+<div id="count" aria-live="polite">Secrets found: 0 / 4</div>
+
+<div class="overlay" id="popup" role="dialog" aria-modal="true">
+  <div class="box">
+    <h2 id="ptitle"></h2>
+    <p id="ptext"></p>
+    <a class="btn" id="tell" style="display:none;margin:0 6px 12px">Tell Jordan &#9829;</a>
+    <button id="close" class="ghost">Close</button>
+  </div>
+</div>
+
+<script>
+document.body.classList.add("locked");
+
+const $ = id => document.getElementById(id);
+
+/* ---------- EDIT YOUR MESSAGES HERE ---------- */
+const reasons = [
+  ["Your smile","It can turn my whole day around without even trying."],
+  ["Your giggle","It's my favorite sound, and I'll keep being silly to hear it."],
+  ["Your heart","How caring you are for the people Important to you speaks volumes."],
+  ["Your mind","I could talk with you for hours and still want one more minute."],
+  ["Your presence","Even doing nothing feels like something when it's with you."],
+  ["Just you","No list could ever be long enough. You're simply my favorite human."]
+];
+const notes = [
+  "You're the first one I want to tell good news to.",
+  "No matter where life takes me, my favorite place in the world will always be right beside you.",
+  "You make ordinary days feel like something worth remembering.",
+  "I’d try to put how much I like you into words, but I’m pretty sure my brain short-circuits around you..",
+  "If I could pick anyone, I'd still pick you.",
+  "I will be your safe space, and you'll be mine.",
+  "I hope you know how special you are to me.(As I stare at you on my TV (¬‿¬)"
+];
+
+reasons.forEach(([front, back]) => {
+  const b = document.createElement('button');
+  b.className = 'card';
+  b.setAttribute('aria-pressed', 'false');
+  b.innerHTML = `<span class="inner"><span class="face script" style="font-size:1.8rem">${front}</span><span class="face back">${back}</span></span>`;
+  b.onclick = () => b.setAttribute('aria-pressed', b.classList.toggle('flip'));
+  $('cards').appendChild(b);
+});
+
+let last = -1;
+$('draw').onclick = e => {
+  let i;
+  do { i = Math.floor(Math.random() * notes.length); } while (i === last);
+  last = i;
+  $('note').textContent = notes[i];
+  burst(e.clientX, e.clientY, 10);
+};
+
+/* ---------- music ---------- */
+let music = null, wantMusic = true;
+function setMute(on){
+  wantMusic = !on;
+  $('mute').innerHTML = on ? '&#9835; Music off' : '&#9835; Music on';
+  $('mute').setAttribute('aria-pressed', String(on));
+  $('mute').setAttribute('aria-label', on ? 'Turn music on' : 'Turn music off');
+  if (!music) return;
+  if (on) music.pause(); else music.play().catch(() => {});
+}
+function startMusic(){
+  try {
+    music = new Audio('music.mp3');
+    music.loop = true; music.volume = .55;
+    music.play().catch(() => {});
+    $('mute').classList.add('on');
+  } catch (e) {}
+}
+$('mute').onclick = () => setMute(wantMusic);
+document.addEventListener('visibilitychange', () => {
+  if (!music) return;
+  if (document.hidden) music.pause(); else if (wantMusic) music.play().catch(() => {});
+});
+
+$('open').onclick = () => {
+  startMusic();
+  $('intro').classList.add('gone');
+  document.body.classList.remove('locked');
+  burst(innerWidth / 2, innerHeight / 2, 60);
+};
+
+/* ---------- floating hearts ---------- */
+const canvas = $('sky'), ctx = canvas.getContext('2d');
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let hearts = [];
+function size(){ canvas.width = innerWidth; canvas.height = innerHeight; }
+size(); addEventListener('resize', size);
+function add(x, y, vx, vy, s, life){ hearts.push({x, y, vx, vy, s, life}); }
+function burst(x, y, n){
+  if (calm) return;
+  x = x || innerWidth / 2; y = y || innerHeight / 2;
+  for (let i = 0; i < n; i++) add(x, y, (Math.random()-.5)*8, (Math.random()-.8)*8, 10+Math.random()*18, 110);
+}
+function rain(){
+  if (calm) return;
+  for (let i = 0; i < 90; i++) add(Math.random()*innerWidth, -Math.random()*500, 0, 2+Math.random()*3, 12+Math.random()*20, 500);
+}
+let tick = 0;
+function draw(){
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  if (!calm && ++tick % 25 === 0) add(Math.random()*innerWidth, innerHeight+20, 0, -(.5+Math.random()), 8+Math.random()*14, 900);
+  hearts = hearts.filter(h => h.life-- > 0);
+  hearts.forEach(h => {
+    h.x += h.vx; h.y += h.vy; h.vx *= .98;
+    ctx.globalAlpha = Math.min(h.life/60, .65);
+    ctx.fillStyle = '#ccccff';
+    ctx.font = h.s + 'px serif';
+    ctx.fillText('\u2665', h.x, h.y);
+  });
+  requestAnimationFrame(draw);
+}
+draw();
+
+/* ---------- popup ---------- */
+function popup(title, text, tell){
+  $('ptitle').textContent = title;
+  $('ptext').textContent = text;
+  $('tell').style.display = tell ? 'inline-block' : 'none';
+  $('popup').classList.add('show');
+  $('close').focus();
+}
+let pending = false;
+$('close').onclick = () => {
+  $('popup').classList.remove('show');
+  if (pending) {
+    pending = false;
+    popup('You found them all!', "Secret prize: one date, your pick, planned by Jordan. Show him this screen to claim it.");
+  }
+};
+
+/* ---------- easter eggs ---------- */
+const found = new Set();
+function egg(key, title, text){
+  const fresh = !found.has(key);
+  found.add(key);
+  $('count').textContent = `Secrets found: ${found.size} / 4`;
+  if (fresh && found.size === 4) pending = true;
+  popup(title, text);
+}
+// 1: tap the moon 3 times
+let moons = 0;
+$('moon').onclick = e => {
+  burst(e.clientX, e.clientY, 5);
+  if (++moons % 3 === 0) egg('moon', 'Moonlight Secret', "I'd look at the moon all night, but I'd keep getting distracted by you.");
+};
+// 2: press and hold her name
+let hold;
+const stop = () => clearTimeout(hold);
+$('name').addEventListener('pointerdown', () => {
+  hold = setTimeout(() => { rain(); egg('name', 'Pretty Name Secret', "Leanna. Yes, it's my favorite name to see pop up on my phone."); }, 900);
+});
+['pointerup','pointerleave','pointercancel'].forEach(ev => $('name').addEventListener(ev, stop));
+$('name').addEventListener('contextmenu', e => e.preventDefault());
+// 3: the tiny star
+$('star').onclick = () => egg('star', 'You Found a Tiny Star', "I made a wish on this one. It had your name on it.");
+// 4: tap the signature 5 times
+let signs = 0;
+$('sign').onclick = e => {
+  burst(e.clientX, e.clientY, 4);
+  if (++signs % 5 === 0) egg('sign', 'Confession', "I was nervous the whole time I was putting this together. You're worth it.");
+};
+
+/* ---------- the big question ---------- */
+let dodges = 0;
+const pleas = ["Are you sure? \u{1F97A}", "The button got shy!", "Think of the cuddles...", "One more try?"];
+$('no').onclick = () => {
+  if (dodges < pleas.length) {
+    const x = (dodges % 2 ? 1 : -1) * Math.min(90, innerWidth / 5);
+    const y = dodges < 2 ? -45 : 45;
+    $('no').style.transform = `translate(${x}px,${y}px)`;
+    $('reply').textContent = pleas[dodges++];
+  } else {
+    $('no').style.transform = '';
+    popup("That's okay", "Your honest answer matters most to me. Take all the time you need. I'm really glad you read this. - Jordan");
+  }
+};
+$('yes').onclick = () => {
+  const day = new Date().toLocaleDateString('en-US', {month:'long', day:'numeric', year:'numeric'});
+  rain();
+  $('no').style.display = 'none';
+  $('reply').textContent = `Official since ${day} \u2665`;
+  $('tell').href = 'sms:2565481203?&body=' + encodeURIComponent('Yes!! I will be your girlfriend \u{1F499}');
+  popup('She said YES!', `Leanna + Jordan, official since ${day}. You just made me the happiest person. I can't wait for all our memories.`, true);
+};
+</script>
+
+</body></html>
